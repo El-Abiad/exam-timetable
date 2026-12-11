@@ -9,28 +9,28 @@ public class Main{
     public static void main(String[] args) throws Exception{
         
         // these are hardcoded values and should be replaced by the ui inputs (El-Abiad)
-        int numberOfCourses = 10;
-        int numberOfStudents = 20;
+        int numberOfCourses = 5;
+        int numberOfStudents = 3;
         int days = 5;
-        int slotsPerDay = 3;
+        int slotsPerDay = 2;
 
         DataGenerator gen = new DataGenerator();
         List<Course> courses;
         List<Student> students;
 
-        Path coursesPath = Path.of("data/courses.txt");
-        Path studentsPath = Path.of("data/students.txt");
+        String coursesPath = "data/large/courses.txt";
+        String studentPath = "data/large/students.txt";
 
 
-        if(Files.exists(coursesPath) && Files.exists(studentsPath)){
-            courses = FileHandler.loadCourses("data/courses.txt");
-            students = FileHandler.loadStudents("data/students.txt", courses);
+        if(Files.exists(Path.of(coursesPath)) && Files.exists(Path.of(studentPath))){
+            courses = FileHandler.loadCourses(coursesPath);
+            students = FileHandler.loadStudents(studentPath, courses);
         }else{
             courses = gen.generateCourses(numberOfCourses);
             students = gen.generateStudents(numberOfStudents, courses);
 
-            FileHandler.saveCourses(courses, "data/courses.txt");
-            FileHandler.saveStudents(students, "data/students.txt");
+            FileHandler.saveCourses(courses, coursesPath);
+            FileHandler.saveStudents(students, studentPath);
         }
         
 
