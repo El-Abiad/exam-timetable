@@ -1,99 +1,14 @@
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.*;
-import model.*;
-import utils.FileHandler;
-import core.*;
+import javax.swing.SwingUtilities;
+import ui.MainFrame;
 
-public class Main{
-    public static void main(String[] args) throws Exception{
-        
-        // these are hardcoded values and should be replaced by the ui inputs (El-Abiad)
-        int numberOfCourses = 5;
-        int numberOfStudents = 3;
-        int days = 5;
-        int slotsPerDay = 2;
+public class Main {
+    public static void main(String[] args) {
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
 
-        DataGenerator gen = new DataGenerator();
-        List<Course> courses;
-        List<Student> students;
-
-        String coursesPath = "data/large/courses.txt";
-        String studentPath = "data/large/students.txt";
-
-
-        if(Files.exists(Path.of(coursesPath)) && Files.exists(Path.of(studentPath))){
-            courses = FileHandler.loadCourses(coursesPath);
-            students = FileHandler.loadStudents(studentPath, courses);
-        }else{
-            courses = gen.generateCourses(numberOfCourses);
-            students = gen.generateStudents(numberOfStudents, courses);
-
-            FileHandler.saveCourses(courses, coursesPath);
-            FileHandler.saveStudents(students, studentPath);
-        }
-        
-
-        ConflictMatrix matrix = new ConflictMatrix(courses, students);
-        BestTimeTable sharedBest = new BestTimeTable();
-        Scheduler scheduler = new Scheduler();
-
-        int threadCount = Runtime.getRuntime().availableProcessors();
-
-
-        List<SchedulerWorker> workers = new ArrayList<>();
-
-        for(int i = 0; i < threadCount; i++){
-            List<Course> orderedCourses;
-
-            if(i == 0){
-                orderedCourses = new ArrayList<>(courses);
-            }else if(i % 2 == 0){
-                orderedCourses = scheduler.randomOrder(courses);
-            }else{
-                orderedCourses = scheduler.mostConflictFirst(courses, matrix);
-            }
-
-            SchedulerWorker worker = new SchedulerWorker(i+1, orderedCourses, matrix, 
-                days, slotsPerDay, sharedBest);
-            
-            workers.add(worker);
-        }
-
-
-
-
-
-        // these are for testing purposes only remove them once you are done with the ui (El-Abiad)
-        long startTime = System.currentTimeMillis();
-        for(SchedulerWorker worker : workers){
-            worker.start();
-        }
-        for(SchedulerWorker worker : workers){
-            try{
-                worker.join();
-            }catch(InterruptedException e){
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
-        long endTime = System.currentTimeMillis();
-        Timetable best = sharedBest.getBest();
-        System.out.println("\n=== BEST TIMETABLE ===");
-        for(int d = 0; d < best.getDays(); d++){
-            for(int s = 0; s < best.getSlotsPerDay(); s++){
-                System.out.println("Day: " + d+1);
-                System.out.println("Slot: " + s+1 + ": ");
-
-                for(Course course : best.getCoursesInSlot(d, s)){
-                    System.out.println(course.getID());
-                }
-
-                System.out.println();
-            }
-        }
-        System.out.println("Courses without slots: " + best.getCoursesWithoutSlots());
-        System.out.println("Slots used: " + best.getSlotsUsed());
-        System.out.println("Time: " + (endTime-startTime));
+        SwingUtilities.invokeLater(() -> {
+            MainFrame frame = new MainFrame();
+            frame.setVisible(true);
+        });
     }
 }
