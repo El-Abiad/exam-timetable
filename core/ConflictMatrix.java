@@ -6,12 +6,12 @@ import model.*;
 
 public class ConflictMatrix {
     private int[][] matrix;
+    private Map<String, Integer> courseIdx;
 
     public ConflictMatrix(List<Course> courses, List<Student> students){
         int n = courses.size();
         this.matrix = new int[n][n];
-
-        Map<String, Integer> courseIdx = new HashMap<>();
+        this.courseIdx = new HashMap<>();
 
         for(int i = 0; i < n; i++){
             courseIdx.put(courses.get(i).getID(), i);
@@ -49,5 +49,9 @@ public class ConflictMatrix {
 
     public int getConflictCount(int i, int j){
         return this.matrix[i][j];
+    }
+
+    public int getIndex(String courseID){
+        return this.courseIdx.get(courseID);
     }
 }
